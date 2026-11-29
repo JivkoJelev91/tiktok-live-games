@@ -102,13 +102,22 @@ const sfx = {
   end:    () => tone([784, 659, 523, 392], 0.15, 'sawtooth', 0.05)
 };
 // ---------- Фонова музика (плейлист от папка music/, върти се в кръг) ----------
-const PLAYLIST = Array.from({ length: 10 }, (_, i) => `music/${String(i + 1).padStart(2, '0')}.mp3`);
+// 01–10: отделни песни, 11: Чалга парти микс
+const SONGS = Array.from({ length: 11 }, (_, i) => `music/${String(i + 1).padStart(2, '0')}.mp3`);
+function shuffled(list, avoidFirst) {                       // Фишър–Йейтс; новият кръг не почва с песента, която току-що свърши
+  const a = list.slice();
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  if (a.length > 1 && a[0] === avoidFirst) [a[0], a[1]] = [a[1], a[0]];
+  return a;
+}
+let PLAYLIST = shuffled(SONGS);
 const player = new Audio();
 let track = 0;
 player.preload = 'auto';
 player.src = PLAYLIST[track];
 function nextTrack() {
-  track = (track + 1) % PLAYLIST.length;                    // след последната – пак от първата
+  track++;
+  if (track >= PLAYLIST.length) { PLAYLIST = shuffled(SONGS, PLAYLIST[PLAYLIST.length - 1]); track = 0; }  // всички изсвирени – нов разбъркан кръг
   player.src = PLAYLIST[track];
   if (S.music) player.play().catch(() => {});
 }
